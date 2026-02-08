@@ -1,0 +1,82 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Smoother final-stage transitions for tabs and drawing regeneration",
+  "requirements": [
+    {
+      "id": "REQ-28",
+      "summary": "Add smooth, reduced-motion-aware transitions when switching between the existing three main tabs, without introducing new screens.",
+      "acceptanceCriteria": [
+        "Switching tabs animates the entering tab content (e.g., subtle fade/slide) without layout jumps or content overlap.",
+        "The transition is disabled or reduced to a no-op when the user has enabled reduced-motion preferences.",
+        "The tab switch remains responsive (no noticeable delay before interaction is possible).",
+        "No additional primary screens/modes are introduced; only transitions/animations change."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap each existing tab's content area in a lightweight enter-transition wrapper keyed by the active tab value so content changes feel continuous. Use the shadcn-ui Tabs/TabsContent components already in use (Verify the component's usage instructions before implementing). Ensure the transition only affects presentation (opacity/transform) and does not block pointer interaction or introduce extra tabs."
+        },
+        {
+          "path": "frontend/src/components/TabContentTransition.tsx",
+          "operation": "create",
+          "description": "Create a small React wrapper component that applies a consistent enter animation class and reduced-motion no-op behavior to its children, intended for use by the three existing tab panels. Keep it purely presentational and compatible with shadcn-ui TabsContent composition (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Add Tailwind keyframes/animation utilities for tab enter transitions (e.g., subtle fade + small translate) and ensure reduced-motion can disable them via existing Tailwind motion-reduce variants."
+        }
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "summary": "Improve CAD drawing view regeneration/appearance transitions (Top/Front/Side/Isometric), including Show Dimensions toggles, without altering SVG geometry or affecting copy/export completeness.",
+      "acceptanceCriteria": [
+        "When drawings first appear or regenerate, the transition feels smoother and more professional than the current single-step animation (e.g., improved easing and/or subtle stagger per view).",
+        "The animation does not change any SVG path data or viewBox values; it only affects presentation.",
+        "Copy Drawing copies a complete, fully visible SVG regardless of animation state (no hidden/transparent content in the copied result).",
+        "Animation is disabled or reduced to a no-op with reduced-motion preferences, and drawings remain fully visible."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/drawing/CadDrawingPanel.tsx",
+          "operation": "modify",
+          "description": "Refine drawing appearance animations by applying an improved wrapper animation (presentation-only) per view and adding a subtle, consistent stagger using the existing ordered view index, while keeping SVG path data/viewBox untouched. Keep motion-reduce behavior so drawings render fully visible with no-op animation."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust/extend the existing cad-draw-in animation utilities with smoother easing and optional stagger-friendly variants (e.g., separate keyframes for fade/slide and a shorter/cleaner duration) to be used by CadDrawingPanel and aligned preview transitions."
+        },
+        {
+          "path": "frontend/src/features/exports/clipboard.ts",
+          "operation": "modify",
+          "description": "Harden copy-to-clipboard to always serialize fully visible SVG content regardless of on-screen animation wrappers by explicitly stripping presentation-only attributes that could hide content (e.g., opacity/transform) from cloned layers when present, without changing SVG geometry."
+        }
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "summary": "Make the Final 3D Model Mode drawing preview transition match CAD drawing transitions and prevent flicker/re-animation on unrelated re-renders, with reduced-motion support.",
+      "acceptanceCriteria": [
+        "The Drawing Preview in Final 3D Model Mode transitions in smoothly when it becomes available, matching the overall style of the CAD drawing transitions.",
+        "The preview does not flicker or re-trigger the transition due to unrelated state changes (e.g., toggling the performance overlay or resetting the camera) unless the underlying generated model/drawing actually changed.",
+        "Reduced-motion preferences disable or reduce the preview transition to a no-op with the preview still fully visible."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/drawing/DrawingPreviewPanel.tsx",
+          "operation": "modify",
+          "description": "Key the preview’s enter-transition to a stable model/drawing change signal (e.g., lastGenerated) so the animation only runs when a newly generated model/drawing becomes available, not on unrelated state changes. Reuse the same presentation-only animation utility as the CAD drawing views and preserve motion-reduce no-op behavior."
+        },
+        {
+          "path": "frontend/src/components/tabs/Final3DModelModeTab.tsx",
+          "operation": "modify",
+          "description": "Ensure the drawing preview area remains mounted and stable while toggling overlay/reset controls so the preview does not remount unnecessarily; keep composition with existing shadcn-ui components (Verify the component's usage instructions before implementing)."
+        }
+      ]
+    }
+  ]
+}

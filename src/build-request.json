@@ -1,0 +1,92 @@
+{
+  "kind": "build_request",
+  "title": "Improve transitions between final-stage views (tab content + drawing regeneration)",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-28",
+      "text": "Implement a smooth, professional transition when switching between the three main tabs (Dimension Mode, Final 3D Model Mode, Final CAD Chassis Mode) so the content change feels continuous rather than abrupt, while keeping the workflow limited to the existing three tabs.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-3"
+        ],
+        "quotes": [
+          "would you like to adjust how the final views transition into each other next?",
+          "Yes do it working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Switching tabs animates the entering tab content (e.g., subtle fade/slide) without layout jumps or content overlap.",
+        "The transition is disabled or reduced to a no-op when the user has enabled reduced-motion preferences.",
+        "The tab switch remains responsive (no noticeable delay before interaction is possible).",
+        "No additional primary screens/modes are introduced; only transitions/animations change."
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "text": "Fine-tune the CAD drawing appearance/regeneration transition so the four drawing views (Top/Front/Side/Isometric) animate in more smoothly and consistently (including when toggling “Show Dimensions”), without impacting the actual SVG geometry used for copy/export.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-3"
+        ],
+        "quotes": [
+          "would you like to adjust how the final views transition into each other next?",
+          "Yes do it working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When drawings first appear or regenerate, the transition feels smoother and more professional than the current single-step animation (e.g., improved easing and/or subtle stagger per view).",
+        "The animation does not change any SVG path data or viewBox values; it only affects presentation.",
+        "Copy Drawing copies a complete, fully visible SVG regardless of animation state (no hidden/transparent content in the copied result).",
+        "Animation is disabled or reduced to a no-op with reduced-motion preferences, and drawings remain fully visible."
+      ]
+    },
+    {
+      "id": "REQ-30",
+      "text": "Align the drawing preview transition in Final 3D Model Mode with the final CAD drawing transitions so the preview appears consistently and does not flicker or re-animate unnecessarily on unrelated re-renders.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-3"
+        ],
+        "quotes": [
+          "would you like to adjust how the final views transition into each other next?",
+          "Yes do it working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The Drawing Preview in Final 3D Model Mode transitions in smoothly when it becomes available, matching the overall style of the CAD drawing transitions.",
+        "The preview does not flicker or re-trigger the transition due to unrelated state changes (e.g., toggling the performance overlay or resetting the camera) unless the underlying generated model/drawing actually changed.",
+        "Reduced-motion preferences disable or reduce the preview transition to a no-op with the preview still fully visible."
+      ]
+    }
+  ],
+  "constraints": [
+    "Frontend must not edit files under frontend/src/components/ui (compose existing UI components instead).",
+    "Do not modify any immutable paths listed in SYSTEM_CONTEXT (e.g., frontend/src/main.tsx, frontend/src/hooks/useActor.ts, frontend/src/hooks/useInternetIdentity.ts).",
+    "All user-facing text must be in English."
+  ],
+  "nonGoals": [
+    "Adding new tabs, routes, or primary workflow screens beyond the existing three-tab structure.",
+    "Changing chassis geometry generation, validation logic, or export format support as part of this work."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

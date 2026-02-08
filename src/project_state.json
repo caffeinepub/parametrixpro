@@ -1,0 +1,367 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 17,
+  "summary": "Build “ParametrixPro”: a production-ready web parametric chassis CAD generator with a React/Next.js + Three.js (viewer-only) frontend and a Python CadQuery/OpenCASCADE backend providing true B-Rep solid modeling, STEP/IGES/STL/DXF export, STEP→glTF preview conversion, strict 3-tab UI (Dimensions & presets / 3D Preview / CAD Output), and an investor demo mode with preloaded presets including bike, car, and auto-rickshaw chassis.",
+  "architectural_notes": [
+    "Adopt a parametric solid modeling kernel/workflow (B-rep/CSG) rather than mesh-only modeling to meet CAD-grade accuracy and robust regeneration requirements.",
+    "UI must be strictly organized into exactly three modes/tabs: Dimensions (editable), Final 3D Model (preview-only), Final CAD Chassis (drawings + export).",
+    "Rendering layer should target sustained 60 FPS via GPU acceleration and level-of-detail (LOD) management.",
+    "Target stack: Frontend React/Next.js with Three.js viewer-only; Backend Python (FastAPI) using CadQuery + OpenCASCADE for true B-Rep solid modeling and exports.",
+    "Backend preview pipeline required: CadQuery solid → STEP → server-side tessellation/conversion → glTF (.glb) delivered to frontend viewer.",
+    "Include preset JSONs (bike/car/auto-rickshaw) and a demo mode trigger (e.g., ?demo=true) to preload presets for investor/client walkthroughs.",
+    "Support external deployment on user-owned domain via DNS split (e.g., api.* for backend, app.* for frontend) with Dockerized backend."
+  ],
+  "known_issues": [
+    "Current chassis model output is inaccurate and not solid-model based (mesh-only / non-CAD-grade).",
+    "Rendering performance issues: lag, jitter, poor frame rate / UI freezing.",
+    "UI flow is unstructured/confusing and does not match required 3-tab mode separation.",
+    "Output does not resemble a professional SolidWorks-style CAD model (edges/lighting/fillets/weld joints/thickness quality).",
+    "Model regeneration after parameter changes is unreliable due to geometry/topology issues.",
+    "Final-stage CAD output needs a clear line-diagram/engineering line drawing and the end-to-end flow currently has glitches reaching the final stage reliably."
+  ],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-redesign-the-app-ui-into-exactly-three-user-facing-tabs-modes-labeled-in-english-1-dimension-mode-2-final-3d-model-mode-3-final-cad-chassis-mode-ensure-there-are-no-additional-primary-modes-screens-for-the-core-workflow-and-the-ui-flow-is-structured-and-unambiguous",
+      "title": "Redesign the app UI into exactly three user-facing tabs/modes labeled (in English): (1) Dimension Mode, (2) Final 3D Model Mode, (3) Final CAD Chassis Mode; ensure there are no additional primary modes/screens for the core workflow and the UI flow is structured and unambiguous.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-dimension-mode-input-forms-for-chassis-parameters-length-width-height-tube-diameter-material-and-load-capacity-with-live-validation-and-clear-inline-error-messages-changing-valid-parameters-must-trigger-automatic-parametric-regeneration-of-the-chassis-model-data-used-by-the-other-two-tabs",
+      "title": "Implement Dimension Mode input forms for chassis parameters: length, width, height, tube diameter, material, and load capacity, with live validation and clear inline error messages; changing valid parameters must trigger automatic parametric regeneration of the chassis model data used by the other two tabs.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-repair-the-current-chassis-geometry-pipeline-to-produce-a-true-parametric-solid-body-representation-not-mesh-only-suitable-for-cad-like-operations-use-reference-planes-constraints-exact-dimensions-thickness-and-support-both-automotive-chassis-and-bike-frame-structures-include-fillets-and-weld-joint-like-transitions-in-the-generated-geometry-model",
+      "title": "Replace/repair the current chassis geometry pipeline to produce a true parametric solid-body representation (not mesh-only) suitable for CAD-like operations: use reference planes, constraints, exact dimensions, thickness, and support both automotive chassis and bike frame structures; include fillets and weld-joint-like transitions in the generated geometry model.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-identify-and-fix-the-current-solid-model-generation-glitches-by-adding-reproducible-test-cases-determining-root-causes-e-g-incorrect-transforms-units-non-manifold-topology-boolean-instability-regeneration-ordering-and-implementing-robust-regeneration-that-succeeds-on-every-valid-parameter-change-without-mesh-distortion-or-broken-topology",
+      "title": "Identify and fix the current solid-model generation glitches by adding reproducible test cases, determining root causes (e.g., incorrect transforms/units, non-manifold topology, boolean instability, regeneration ordering), and implementing robust regeneration that succeeds on every valid parameter change without mesh distortion or broken topology.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-final-3d-model-mode-as-a-smooth-interactive-3d-preview-rotate-pan-zoom-with-solid-shaded-rendering-plus-crisp-edge-display-solidworks-style-professional-lighting-and-stable-camera-controls-this-tab-must-be-preview-only-no-edits",
+      "title": "Implement Final 3D Model Mode as a smooth interactive 3D preview (rotate/pan/zoom) with solid shaded rendering plus crisp edge display (SolidWorks-style), professional lighting, and stable camera controls; this tab must be preview-only (no edits).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-achieve-smooth-rendering-performance-targeting-60-fps-by-implementing-rendering-and-scene-optimizations-such-as-gpu-friendly-geometry-memoization-of-generated-buffers-appropriate-level-of-detail-lod-frustum-culling-and-avoiding-unnecessary-react-re-renders-eliminate-ui-freezing-and-frame-drops-during-regeneration-and-interaction",
+      "title": "Achieve smooth rendering performance targeting 60 FPS by implementing rendering and scene optimizations such as GPU-friendly geometry, memoization of generated buffers, appropriate level-of-detail (LOD), frustum culling, and avoiding unnecessary React re-renders; eliminate UI freezing and frame drops during regeneration and interaction.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-final-cad-chassis-mode-to-show-production-style-engineering-drawing-views-top-front-side-isometric-derived-from-the-parametric-model-provide-copy-paste-directly-from-the-screen-e-g-copying-vector-drawing-svg-to-clipboard-and-provide-download-actions-for-step-iges-dxf-stl",
+      "title": "Implement Final CAD Chassis Mode to show production-style engineering drawing views (top, front, side, isometric) derived from the parametric model; provide copy-paste directly from the screen (e.g., copying vector drawing/SVG to clipboard) and provide download actions for STEP, IGES, DXF, STL.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-in-app-engineering-notes-report-section-that-provides-a-root-cause-of-the-original-glitch-b-technical-fix-explanation-c-recommended-frontend-backend-architecture-d-example-code-logic-pseudocode-for-solid-model-generation-and-e-rendering-optimization-steps-all-text-must-be-in-english-and-reflect-the-implemented-system",
+      "title": "Add an in-app Engineering Notes/Report section that provides: (a) root cause of the original glitch, (b) technical fix explanation, (c) recommended frontend+backend architecture, (d) example code logic/pseudocode for solid model generation, and (e) rendering optimization steps; all text must be in English and reflect the implemented system.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-and-apply-a-coherent-professional-cad-product-visual-theme-avoid-blue-purple-across-typography-spacing-panels-and-controls-including-a-cad-like-workspace-feel-e-g-neutral-grays-subtle-grid-high-contrast-outlines-while-keeping-the-interface-clear-and-consistent-across-the-three-tabs",
+      "title": "Create and apply a coherent, professional CAD-product visual theme (avoid blue/purple) across typography, spacing, panels, and controls, including a CAD-like workspace feel (e.g., neutral grays, subtle grid, high-contrast outlines) while keeping the interface clear and consistent across the three tabs.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-generated-static-visual-assets-and-wire-them-into-the-ui-a-minimal-monochrome-app-logo-and-a-subtle-cad-grid-background-texture-store-them-under-frontend-public-assets-generated-and-use-them-in-the-app-shell-workspace",
+      "title": "Add generated static visual assets and wire them into the UI: a minimal monochrome app logo and a subtle CAD grid background texture; store them under frontend/public/assets/generated and use them in the app shell/workspace.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-the-final-cad-chassis-mode-reliably-produce-a-clear-engineering-style-line-diagram-svg-for-all-valid-generated-chassis-models-without-blank-views-inverted-invalid-viewboxes-or-runtime-errors",
+      "title": "Make the Final CAD Chassis Mode reliably produce a clear engineering-style line diagram (SVG) for all valid generated chassis models, without blank views, inverted/invalid viewBoxes, or runtime errors.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-harden-drawing-view-derivation-against-edge-cases-by-adding-validation-and-safe-guards-around-bounds-padding-and-projection-math-in-the-drawing-generation-pipeline-deriveviews-so-the-final-stage-cannot-glitch-due-to-degenerate-bounds-or-inconsistent-model-arrays",
+      "title": "Harden drawing-view derivation against edge cases by adding validation and safe-guards around bounds, padding, and projection math in the drawing generation pipeline (deriveViews), so the final stage cannot glitch due to degenerate bounds or inconsistent model arrays.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-prevent-end-to-end-workflow-glitches-in-the-final-cad-chassis-mode-actions-copy-export-by-ensuring-actions-never-crash-when-a-model-drawings-are-unavailable-and-by-providing-clear-english-error-toast-messages-for-failure-cases",
+      "title": "Prevent end-to-end workflow glitches in the Final CAD Chassis Mode actions (Copy + Export) by ensuring actions never crash when a model/drawings are unavailable, and by providing clear English error/toast messages for failure cases.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-model-result-validation-to-catch-additional-invalid-geometry-conditions-that-commonly-cause-final-stage-glitches-including-edge-index-validity-and-basic-array-consistency-and-surface-validation-failures-through-the-existing-model-status-error-ui-rather-than-allowing-downstream-drawing-export-viewer-code-to-fail-unpredictably",
+      "title": "Improve model-result validation to catch additional invalid geometry conditions that commonly cause final-stage glitches (including edge index validity and basic array consistency), and surface validation failures through the existing model status/error UI rather than allowing downstream drawing/export/viewer code to fail unpredictably.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-optional-dimensions-overlay-for-the-final-cad-chassis-mode-engineering-drawings-that-annotates-overall-chassis-size-length-width-height-computed-from-the-generated-model-bounds-and-rendered-directly-inside-each-drawing-svg-as-standard-dimension-lines-extension-lines-arrowheads-with-text-labels-in-english",
+      "title": "Add an optional “Dimensions” overlay for the Final CAD Chassis Mode engineering drawings that annotates overall chassis size (Length, Width, Height) computed from the generated model bounds and rendered directly inside each drawing SVG as standard dimension lines (extension lines + arrowheads) with text labels in English.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-extend-the-drawing-derivation-rendering-pipeline-so-dimension-annotation-geometry-text-is-validated-sanitized-similarly-to-existing-svg-path-and-viewbox-safeguards-preventing-nan-infinity-coordinates-or-invalid-viewboxes-from-being-introduced-by-the-new-annotation-layer",
+      "title": "Extend the drawing derivation/rendering pipeline so dimension annotation geometry/text is validated/sanitized similarly to existing SVG path and viewBox safeguards, preventing NaN/Infinity coordinates or invalid viewBoxes from being introduced by the new annotation layer.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-copy-drawing-in-final-cad-chassis-mode-includes-the-dimension-overlay-content-in-the-copied-svg-when-the-overlay-is-enabled-and-excludes-it-when-disabled",
+      "title": "Ensure “Copy Drawing” in Final CAD Chassis Mode includes the dimension overlay content in the copied SVG when the overlay is enabled, and excludes it when disabled.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-simple-subtle-in-app-animation-for-the-final-cad-chassis-mode-engineering-drawing-svgs-so-that-when-drawing-views-appear-or-regenerate-the-line-diagram-transitions-in-smoothly-e-g-brief-fade-in-and-or-slight-motion-without-changing-the-underlying-geometry",
+      "title": "Add a simple, subtle in-app animation for the Final CAD Chassis Mode engineering drawing SVGs so that when drawing views appear or regenerate, the line diagram transitions in smoothly (e.g., brief fade-in and/or slight motion) without changing the underlying geometry.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-drawing-animation-respects-accessibility-and-export-copy-behavior-it-must-be-disabled-or-reduced-to-no-op-when-the-user-has-enabled-reduced-motion-preferences-and-it-must-not-result-in-copied-svgs-being-incomplete-or-hidden-due-to-animation-specific-svg-attributes",
+      "title": "Ensure the drawing animation respects accessibility and export/copy behavior: it must be disabled (or reduced to no-op) when the user has enabled reduced-motion preferences, and it must not result in copied SVGs being incomplete or hidden due to animation-specific SVG attributes.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-guided-progression-button-on-the-first-stage-dimension-mode-tab-that-moves-the-user-to-the-second-stage-final-3d-model-mode-tab-without-adding-any-new-primary-screens-modes-beyond-the-existing-three-tabs",
+      "title": "Add a guided progression button on the first stage (Dimension Mode tab) that moves the user to the second stage (Final 3D Model Mode tab) without adding any new primary screens/modes beyond the existing three tabs.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-second-stage-final-3d-model-mode-tab-also-shows-a-drawing-appearance-preview-an-engineering-drawing-style-line-preview-alongside-the-3d-viewer-derived-from-the-current-generated-model",
+      "title": "Ensure the second stage (Final 3D Model Mode tab) also shows a drawing appearance preview (an engineering drawing-style line preview) alongside the 3D viewer, derived from the current generated model.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-final-stage-final-cad-chassis-mode-tab-to-present-a-fully-detailed-drawing-output-by-default-including-all-drawing-views-top-front-side-isometric-and-enabling-the-drawing-details-users-expect-e-g-dimensions-overlay-so-the-final-stage-consistently-shows-all-views-and-drawing-with-all-details",
+      "title": "Update the final stage (Final CAD Chassis Mode tab) to present a fully detailed drawing output by default, including all drawing views (Top, Front, Side, Isometric) and enabling the drawing details users expect (e.g., dimensions overlay) so the final stage consistently shows “all views and drawing with all details.”",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fine-tune-the-cad-drawing-appearance-regeneration-animation-so-it-feels-smoother-and-more-professional-while-preserving-accessibility-reduced-motion-and-ensuring-it-never-affects-copy-export-output",
+      "title": "Fine-tune the CAD drawing appearance/regeneration animation so it feels smoother and more professional while preserving accessibility (reduced motion) and ensuring it never affects copy/export output.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-refine-the-final-cad-chassis-mode-layout-so-the-four-drawing-views-top-front-side-isometric-are-presented-as-the-primary-content-in-a-clear-professional-scan-friendly-grid-with-consistent-sizing-and-spacing-across-views",
+      "title": "Refine the Final CAD Chassis Mode layout so the four drawing views (Top, Front, Side, Isometric) are presented as the primary content in a clear, professional, scan-friendly grid, with consistent sizing and spacing across views.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-final-cad-chassis-mode-defaults-to-a-fully-detailed-drawing-output-presentation-keeping-the-show-dimensions-option-enabled-by-default-and-making-its-enabled-disabled-state-visually-obvious",
+      "title": "Ensure Final CAD Chassis Mode defaults to a fully detailed drawing output presentation, keeping the 'Show Dimensions' option enabled by default and making its enabled/disabled state visually obvious.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-final-cad-chassis-mode-empty-error-state-presentation-for-individual-views-so-that-if-one-view-cannot-be-derived-the-user-still-sees-the-other-views-and-the-failing-view-shows-a-clear-english-error-message-without-breaking-the-grid-layout",
+      "title": "Improve Final CAD Chassis Mode empty/error-state presentation for individual views so that if one view cannot be derived, the user still sees the other views, and the failing view shows a clear English error message without breaking the grid layout.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-refine-the-final-cad-chassis-mode-action-area-presentation-copy-drawing-and-export-formats-to-better-support-the-final-stage-workflow-without-visually-competing-with-the-drawings-keep-actions-accessible-but-clearly-secondary-to-the-drawings",
+      "title": "Refine the Final CAD Chassis Mode action area presentation (Copy Drawing and Export Formats) to better support the “final stage” workflow without visually competing with the drawings (keep actions accessible, but clearly secondary to the drawings).",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-smooth-professional-transition-when-switching-between-the-three-main-tabs-dimension-mode-final-3d-model-mode-final-cad-chassis-mode-so-the-content-change-feels-continuous-rather-than-abrupt-while-keeping-the-workflow-limited-to-the-existing-three-tabs",
+      "title": "Implement a smooth, professional transition when switching between the three main tabs (Dimension Mode, Final 3D Model Mode, Final CAD Chassis Mode) so the content change feels continuous rather than abrupt, while keeping the workflow limited to the existing three tabs.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fine-tune-the-cad-drawing-appearance-regeneration-transition-so-the-four-drawing-views-top-front-side-isometric-animate-in-more-smoothly-and-consistently-including-when-toggling-show-dimensions-without-impacting-the-actual-svg-geometry-used-for-copy-export",
+      "title": "Fine-tune the CAD drawing appearance/regeneration transition so the four drawing views (Top/Front/Side/Isometric) animate in more smoothly and consistently (including when toggling “Show Dimensions”), without impacting the actual SVG geometry used for copy/export.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-align-the-drawing-preview-transition-in-final-3d-model-mode-with-the-final-cad-drawing-transitions-so-the-preview-appears-consistently-and-does-not-flicker-or-re-animate-unnecessarily-on-unrelated-re-renders",
+      "title": "Align the drawing preview transition in Final 3D Model Mode with the final CAD drawing transitions so the preview appears consistently and does not flicker or re-animate unnecessarily on unrelated re-renders.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Implement true parametric solid-body 3D chassis modeling (constraints/planes, fillets, weld joints, thickness) for automotive and bike frames with SolidWorks/Fusion-level precision",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Fix solid-model generation glitches: identify root causes, correct geometry calculations, eliminate mesh distortion/broken topology, ensure reliable regeneration on parameter changes",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Achieve smooth interactive rendering at 60 FPS using optimized WebGL/Three.js/Babylon.js (GPU acceleration, LOD, no lag/jitter/freezes)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Redesign UI into exactly three tabs: (1) Dimension Mode with live validation and parametric updates, (2) Final 3D Model preview-only, (3) Final CAD Chassis drawing views",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Add production-ready CAD drawing display (top/front/side/isometric) with copy-paste capability and downloads in STEP/IGES/DXF/STL",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Deliver required engineering outputs: root-cause analysis, technical fix explanation, recommended frontend+backend architecture, pseudocode for solid generation, and rendering optimization steps",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Implement STEP→glTF (.glb) auto-conversion pipeline on backend for real-time Three.js preview (CadQuery solid → STEP → tessellation/Assimp/OCCT → glTF)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Add chassis preset templates + investor/client demo mode (?demo=true) with preloaded presets for bike/car/auto-rickshaw and locked/free-tier behavior",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Add auto-rickshaw chassis generator with 3-wheel geometry, passenger cabin load support, rear powertrain mount, and Indian road clearance constraints",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Define and implement production repo + deployable layout (docker-compose, backend FastAPI services/modules, frontend app structure) for external hosting on user-owned domain",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Ensure Final CAD Chassis stage includes a clear line-diagram output (engineering-style line drawing) and that the basic end-to-end software flow runs without glitches through this final stage",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Extend the Final CAD Chassis line-diagram stage with a simple animation (e.g., subtle draw-in/transition)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Fine-tune the Final CAD Chassis drawing animation timing (subtle transition/draw-in)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Add an explicit navigation/button on the first stage/page to move to the second stage/page (guided step progression)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Ensure the second stage/page shows the drawing appearance/preview (engineering drawing-style presentation)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Enhance the final stage to provide all required drawing views and a fully detailed drawing output (complete set of views + details)",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "ParametrixPro",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

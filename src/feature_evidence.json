@@ -1,0 +1,64 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-a-smooth-professional-transition-when-switching-between-the-three-main-tabs-dimension-mode-final-3d-model-mode-final-cad-chassis-mode-so-the-content-change-feels-continuous-rather-than-abrupt-while-keeping-the-workflow-limited-to-the-existing-three-tabs",
+      "featureTitle": "Implement a smooth, professional transition when switching between the three main tabs (Dimension Mode, Final 3D Model Mode, Final CAD Chassis Mode) so the content change feels continuous rather than abrupt, while keeping the workflow limited to the existing three tabs.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/TabContentTransition.tsx",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-28"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fine-tune-the-cad-drawing-appearance-regeneration-transition-so-the-four-drawing-views-top-front-side-isometric-animate-in-more-smoothly-and-consistently-including-when-toggling-show-dimensions-without-impacting-the-actual-svg-geometry-used-for-copy-export",
+      "featureTitle": "Fine-tune the CAD drawing appearance/regeneration transition so the four drawing views (Top/Front/Side/Isometric) animate in more smoothly and consistently (including when toggling “Show Dimensions”), without impacting the actual SVG geometry used for copy/export.",
+      "files": [
+        "frontend/src/features/drawing/CadDrawingPanel.tsx",
+        "frontend/src/features/exports/clipboard.ts",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-29"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-align-the-drawing-preview-transition-in-final-3d-model-mode-with-the-final-cad-drawing-transitions-so-the-preview-appears-consistently-and-does-not-flicker-or-re-animate-unnecessarily-on-unrelated-re-renders",
+      "featureTitle": "Align the drawing preview transition in Final 3D Model Mode with the final CAD drawing transitions so the preview appears consistently and does not flicker or re-animate unnecessarily on unrelated re-renders.",
+      "files": [
+        "frontend/src/components/tabs/Final3DModelModeTab.tsx",
+        "frontend/src/features/drawing/DrawingPreviewPanel.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-30"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
